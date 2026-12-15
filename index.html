@@ -119,6 +119,26 @@
   .tables { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .tables figcaption { text-align: left; margin-top: 8px; }
   @media (max-width: 760px) { .tables { grid-template-columns: 1fr; } }
+
+  /* live demo */
+  .demo { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; align-items: start; }
+  .demo img.frame { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); background: #000; display: block; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 18px; }
+  .tab { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 14.5px; cursor: pointer; }
+  .tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .query { font-size: 15px; color: var(--ink); margin: 0 0 10px; min-height: 2.6em; }
+  .query b { color: var(--accent); }
+  .controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .controls button { padding: 6px 14px; border-radius: 8px; border: 1px solid var(--ink); background: var(--ink); color: #fff; font: inherit; font-size: 14.5px; cursor: pointer; }
+  .controls button.secondary { background: #fff; color: var(--ink); }
+  .controls input[type=range] { flex: 1; min-width: 120px; }
+  .clock { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 14.5px; white-space: nowrap; }
+  .commit { min-height: 1.6em; margin-top: 8px; font-weight: 700; color: #27825c; font-size: 15px; }
+  .tl { width: 100%; height: auto; display: block; }
+  .legend { color: var(--muted); font-size: 13.5px; margin-top: 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin: 0 4px 0 10px; vertical-align: middle; }
+  video.loop { display: block; width: 100%; max-width: 980px; height: auto; margin: 26px auto 0; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  @media (max-width: 760px) { .demo { grid-template-columns: 1fr; } }
   footer { padding: 28px 0 44px; text-align: center; color: var(--muted); font-size: 14px; }
 
   @media (max-width: 760px) {
@@ -168,6 +188,11 @@
         BibTeX
       </a>
     </div>
+
+    <video class="loop" autoplay muted loop playsinline preload="metadata" poster="static/demo/shot_loop_poster.png"
+           aria-label="Animated replay of a recorded StreamingBench-PO episode: video frames on the left, each system's responses lighting up on the timeline on the right; StreamingWAS commits once, one second after the shot.">
+      <source src="static/demo/shot_loop.mp4" type="video/mp4">
+    </video>
   </div>
 </header>
 
@@ -228,7 +253,33 @@
   </div>
 </section>
 
-<section class="band">
+
+<section id="demo" class="band">
+  <div class="wrap">
+    <h2>Live Replay of Recorded Episodes</h2>
+    <p style="text-align:center;color:var(--muted);max-width:780px;margin:-6px auto 18px">Every response time below is read from the recorded evaluation runs; the frames are the actual benchmark videos at 1 frame per second. Press play and watch who speaks, and when. The last tab replays a multi-step query at 4&times; speed; gate activations that answered no step are not drawn.</p>
+    <div class="tabs" id="tabs"></div>
+    <div class="demo">
+      <div>
+        <p class="query" id="query"></p>
+        <img class="frame" id="frame" alt="Current video frame">
+        <div class="controls">
+          <button id="play" type="button">Play</button>
+          <button id="reset" type="button" class="secondary">Restart</button>
+          <input id="scrub" type="range" min="0" max="1" step="1" value="0" aria-label="Video time">
+          <span class="clock" id="clock"></span>
+        </div>
+        <div class="commit" id="commit"></div>
+      </div>
+      <div>
+        <svg class="tl" id="tl" viewBox="0 0 520 300" role="img" aria-label="Response timeline of all systems"></svg>
+        <div class="legend"><i style="background:#27825c"></i>response inside the PAS window <i style="background:#b4504b"></i>response outside it <i style="background:#d8ebde;border:1px solid #9fc7ab"></i>PAS window &nbsp;&middot;&nbsp; the number at the right of each row counts responses so far</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
   <div class="wrap stack">
     <h2>Results</h2>
     <div class="tables">
@@ -304,6 +355,71 @@
       var s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); done();
     }
   });
+</script>
+
+<script>
+(function(){
+  var DATA = {"episodes":[{"key":"shot","title":"Soccer: player in light blue takes a shot","query":"When the player in the light blue jersey takes a shot, output \"Shot by light blue team\".","query_time":112,"onset":120,"window":[120,124],"t0":112,"t1":125,"frames":[112,113,114,115,116,117,118,119,120,121,122,123,124,125],"responses":{"MMDuet":[[113.0,0],[121.0,0]],"FluxMem":[],"Em-Garde":[],"Without controller":[[113.0,0],[114.0,0],[115.0,0],[116.0,0],[117.0,0],[118.0,0],[119.0,0],[120.0,0],[121.0,0],[122.0,0],[123.0,0],[124.0,0]],"Without TS":[[117.0,0]],"StreamingWAS":[[121.0,0]]},"events":[{"label":"PAS window","window":[120,124]}],"target":"Shot by light blue team"},{"key":"card","title":"Blackjack: dealer hands the player a yellow card","query":"When the player receives the yellow card from the dealer later, output \"Yellow card received\".","query_time":0,"onset":3,"window":[3,7],"t0":0,"t1":7,"frames":[0,1,2,3,4,5,6,7],"responses":{"MMDuet":[],"FluxMem":[],"Em-Garde":[],"Without controller":[[1.0,0],[2.0,0],[3.0,0],[4.0,0],[5.0,0],[6.0,0],[7.0,0]],"Without TS":[[6.0,0]],"StreamingWAS":[[4.0,0]]},"events":[{"label":"PAS window","window":[3,7]}],"target":"Yellow card received"},{"key":"cards","title":"Blackjack: dealer collects all the cards","query":"When the dealer collects all the cards from the table later, output \"Cards collected\".","query_time":174,"onset":182,"window":[182,186],"t0":174,"t1":186,"frames":[174,175,176,177,178,179,180,181,182,183,184,185,186],"responses":{"MMDuet":[],"FluxMem":[],"Em-Garde":[],"Without controller":[[175.0,0],[176.0,0],[177.0,0],[178.0,0],[179.0,0],[180.0,0],[181.0,0],[182.0,0],[183.0,0],[184.0,0],[185.0,0],[186.0,0]],"Without TS":[[179.0,0]],"StreamingWAS":[[184.0,0]]},"events":[{"label":"PAS window","window":[182,186]}],"target":"Cards collected"},{"key":"uno","title":"UNO: player picks up the deck","query":"When a player picks up the deck of UNO cards, output \"deck picked\".","query_time":4,"onset":8,"window":[8,12],"t0":4,"t1":12,"frames":[4,5,6,7,8,9,10,11,12],"responses":{"MMDuet":[[12.0,0]],"FluxMem":[],"Em-Garde":[],"Without controller":[[5.0,0],[6.0,0],[7.0,0],[8.0,0],[9.0,0],[10.0,0],[11.0,0],[12.0,0]],"Without TS":[[8.0,0]],"StreamingWAS":[[9.0,0]]},"events":[{"label":"PAS window","window":[8,12]}],"target":"deck picked"},{"key":"zongzi","title":"Wrap zongzi: three steps (OVO-FAR SSR)","multi":true,"query":"Which step of \u201cWrap Zongzi\u201d is being performed?  Steps: (1) add ingredients into cone, (2) fold the leaves, (3) tie the zongzi tightly.","query_time":0,"onset":100,"t0":50,"t1":162,"frames":[50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162],"events":[{"label":"step 1: add ingredients into cone","window":[100,137]},{"label":"step 2: fold the leaves","window":[138,142]},{"label":"step 3: tie the zongzi tightly","window":[144,155]}],"responses":{"MMDuet":[[53.0,1],[61.0,0],[68.0,0],[75.0,1],[83.0,1],[89.0,1],[97.0,1],[103.0,2],[112.0,1],[116.0,1],[126.0,1],[134.0,0],[142.0,1],[147.0,1],[155.0,1]],"FluxMem":[[111.0,0],[113.0,0],[117.0,0],[120.0,0],[121.0,0],[122.0,0],[124.0,0],[125.0,0],[126.0,0],[128.0,0],[129.0,0],[130.0,0],[132.0,0],[133.0,0],[134.0,0],[136.0,0],[137.0,0],[138.0,0],[140.0,0],[141.0,0],[142.0,0],[143.0,0],[145.0,0],[146.0,0],[147.0,0],[147.0,2],[149.0,0],[149.0,2],[150.0,0],[150.0,2],[151.0,0],[151.0,2],[153.0,0],[153.0,2],[154.0,0],[154.0,2],[155.0,0],[155.0,2],[157.0,0],[157.0,2],[158.0,0],[158.0,2]],"Em-Garde":[[113.0,1],[146.0,2]],"Without controller":[[105.105,0],[106.10600000000001,0],[107.107,0],[108.108,0],[109.10900000000001,0],[110.11,0],[111.111,0],[112.11200000000001,0],[113.113,0],[114.114,0],[115.11500000000001,0],[116.116,0],[117.117,0],[118.11800000000001,0],[119.119,0],[120.12,0],[121.121,0],[122.122,0],[123.123,0],[124.124,0],[125.125,0],[126.126,0],[127.127,0],[128.12800000000001,0],[129.129,0],[130.13,0],[131.131,0],[132.132,0],[133.133,0],[134.13400000000001,0],[135.135,0],[136.136,0],[137.137,0],[138.138,1],[139.139,1],[140.14000000000001,1],[141.141,1],[142.142,1],[143.143,1],[144.144,1],[150.15,2],[151.151,2],[152.15200000000002,2],[153.153,2],[158.15800000000002,2],[159.159,2]],"Without TS":[[105.105,0],[106.10600000000001,0],[107.107,0],[108.108,0],[110.11,0],[112.11200000000001,0],[114.114,0],[115.11500000000001,0],[117.117,0],[119.119,0],[121.121,0],[123.123,0],[127.127,0],[129.129,0],[131.131,0],[133.133,0],[138.138,1],[140.14000000000001,1],[142.142,1],[144.144,1],[146.14600000000002,2],[148.148,2],[149.149,2],[151.151,2],[153.153,2],[156.156,2],[159.159,2]],"StreamingWAS":[[105.105,0],[106.10600000000001,0],[107.107,0],[108.108,0],[110.11,0],[112.11200000000001,0],[114.114,0],[115.11500000000001,0],[117.117,0],[119.119,0],[121.121,0],[123.123,0],[127.127,0],[129.129,0],[131.131,0],[133.133,0],[138.138,1],[140.14000000000001,1],[142.142,1],[144.144,1],[151.151,2],[153.153,2],[158.15800000000002,2],[159.159,2]]},"steps":["add ingredients into cone","fold the leaves","tie the zongzi tightly"]}]};
+  var ROWS = [["MMDuet","MMDuet"],["FluxMem","FluxMem"],["Em-Garde","Em-Garde"],["Without controller","w/o controller"],["Without TS","w/o TS"],["StreamingWAS","StreamingWAS"]];
+  var SHADE = ["#d8ebde","#dbe6f3","#f3e4d8"];
+  var ep, t, timer = null, cache = {};
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  function inWindow(r){ var ev = ep.events[r[1]]; return !!ev && r[0] >= ev.window[0] && r[0] <= ev.window[1]; }
+  function load(i){
+    stop(); ep = DATA.episodes[i]; t = ep.t0;
+    ep.frames.forEach(function(f){ var k = ep.key + f; if(!cache[k]){ var im = new Image(); im.src = "static/demo/" + ep.key + "/" + f + ".jpg"; cache[k] = im; } });
+    $("scrub").min = ep.t0; $("scrub").max = ep.t1; $("scrub").value = t;
+    $("query").innerHTML = "<b>Standing query" + (ep.query_time ? " at " + ep.query_time + " s" : "") + ":</b> " + esc(ep.query);
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(b, j){ b.classList.toggle("active", i === j); });
+    draw();
+  }
+  function status(){
+    var ours = ep.responses["StreamingWAS"].filter(function(r){ return r[0] <= t; });
+    if (!ours.length) return "StreamingWAS: watching, silent";
+    var last = ours[ours.length - 1];
+    if (ep.multi) return "StreamingWAS committed step " + (last[1] + 1) + " (" + ep.steps[last[1]] + ") at " + Math.round(last[0]) + " s" + (inWindow(last) ? "" : " \u2014 outside its window");
+    return "StreamingWAS committed at " + Math.round(ours[0][0]) + " s: \u201c" + ep.target + "\u201d";
+  }
+  function draw(){
+    $("frame").src = "static/demo/" + ep.key + "/" + Math.min(t, ep.t1) + ".jpg";
+    $("scrub").value = t;
+    var inside = ep.events.filter(function(e){ return t >= e.window[0] && t <= e.window[1]; });
+    $("clock").textContent = "t = " + t + " s  (" + (inside.length ? inside[0].label : (t < ep.events[0].window[0] ? "nothing to report yet" : "between events")) + ")";
+    $("commit").textContent = status();
+    var W = 520, H = 300, L = 118, R = 470, top = 40, step = 40, x0 = ep.t0 - 0.5, x1 = ep.t1 + 0.5;
+    var X = function(v){ return L + (v - x0) / (x1 - x0) * (R - L); };
+    var s = "";
+    ep.events.forEach(function(e, k){
+      s += "<rect x='" + X(e.window[0]) + "' y='" + (top - 22) + "' width='" + (X(e.window[1]) - X(e.window[0])) + "' height='" + (step * 6 + 4) + "' fill='" + SHADE[k % 3] + "'/>";
+      s += "<text x='" + X((e.window[0] + e.window[1]) / 2) + "' y='" + (top - 6) + "' font-size='11.5' fill='#3d4a58' text-anchor='middle'>" + (ep.multi ? "step " + (k + 1) : "PAS window") + "</text>";
+    });
+    ROWS.forEach(function(r, i){
+      var y = top + 10 + i * step, fired = ep.responses[r[0]].filter(function(x){ return x[0] <= t; });
+      s += "<line x1='" + L + "' x2='" + R + "' y1='" + y + "' y2='" + y + "' stroke='#d8dde4'/>";
+      s += "<text x='" + (L - 8) + "' y='" + (y + 4) + "' font-size='13' text-anchor='end' fill='#1c2430'" + (r[0] === "StreamingWAS" ? " font-weight='700'" : "") + ">" + r[1] + "</text>";
+      fired.forEach(function(x){
+        var c = inWindow(x) ? "#27825c" : "#b4504b";
+        if (r[0] === "StreamingWAS") s += "<text x='" + X(x[0]) + "' y='" + (y + 7) + "' font-size='" + (ep.multi ? 16 : 24) + "' text-anchor='middle' fill='" + c + "'>&#9733;</text>";
+        else s += "<line x1='" + X(x[0]) + "' x2='" + X(x[0]) + "' y1='" + (y - 10) + "' y2='" + (y + 10) + "' stroke='" + c + "' stroke-width='" + (ep.multi ? 1.6 : 3) + "'/>";
+      });
+      s += "<text x='" + (R + 10) + "' y='" + (y + 4) + "' font-size='13' fill='#5a6675'>" + fired.length + "</text>";
+    });
+    s += "<line x1='" + X(t) + "' x2='" + X(t) + "' y1='" + (top - 22) + "' y2='" + (top + step * 6 - 18) + "' stroke='#2f6fb0' stroke-width='1.5'/>";
+    var tickStep = ep.multi ? 10 : 1, v0 = Math.ceil(ep.t0 / tickStep) * tickStep;
+    for (var v = v0; v <= ep.t1; v += tickStep) s += "<text x='" + X(v) + "' y='" + (top + step * 6 + 2) + "' font-size='11.5' text-anchor='middle' fill='#5a6675'>" + v + "</text>";
+    s += "<text x='" + ((L + R) / 2) + "' y='" + (H - 4) + "' font-size='12' text-anchor='middle' fill='#5a6675'>video time (s)</text>";
+    $("tl").innerHTML = s;
+  }
+  function tick(){ if (t >= ep.t1) { stop(); return; } t += 1; draw(); }
+  function play(){ if (timer) return; if (t >= ep.t1) t = ep.t0; timer = setInterval(tick, ep.multi ? 220 : 800); $("play").textContent = "Pause"; }
+  function stop(){ if (timer) clearInterval(timer); timer = null; $("play").textContent = "Play"; }
+  DATA.episodes.forEach(function(e, i){ var b = document.createElement("button"); b.type = "button"; b.className = "tab"; b.textContent = e.title; b.onclick = function(){ load(i); }; $("tabs").appendChild(b); });
+  $("play").onclick = function(){ timer ? stop() : play(); };
+  $("reset").onclick = function(){ stop(); t = ep.t0; draw(); };
+  $("scrub").oninput = function(){ stop(); t = parseInt(this.value, 10); draw(); };
+  load(0);
+})();
 </script>
 </body>
 </html>
